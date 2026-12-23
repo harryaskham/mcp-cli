@@ -19,6 +19,11 @@ learn about them.
 
 ### Added
 
+- `TOOL skill`: `mcp_cli::skill::SkillPage` prints a tool's own instructions for
+  agents, compiled in, so they match the installed version. It has topics, text
+  and JSON output, and an MCP tool (`SkillPage::tool`). The new `clap` feature
+  makes `SkillRequest` a `clap::Args` and adds `SkillPage::unknown_commands`, for
+  a test that the page names only commands the program has.
 - Tool titles and `ToolAnnotations` (`readOnlyHint`, `destructiveHint`,
   `idempotentHint`, `openWorldHint`) via `Tool::with_title` /
   `Tool::with_annotations`; omitted from `tools/list` unless set.

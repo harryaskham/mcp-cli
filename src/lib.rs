@@ -67,6 +67,7 @@ use thiserror::Error;
 mod content;
 #[cfg(feature = "http")]
 pub mod http;
+pub mod skill;
 pub use content::{ContentBlock, EmbeddedResource, ToolAnnotations, ToolOutput, base64_encode};
 
 /// Stable schema version for JSON envelopes shared by CLI and MCP surfaces.

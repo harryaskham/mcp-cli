@@ -28,10 +28,13 @@ serde_json = "1.0.140"
 thiserror = "2.0.12"
 tiny_http = { version = "0.12", optional = true }
 getrandom = { version = "0.3", optional = true }
+clap = { version = "4.5.37", features = ["derive"], optional = true }
 
 [features]
 # Streamable HTTP transport (src/http.rs). Off by default: stdio users pull nothing extra.
 http = ["dep:tiny_http", "dep:getrandom"]
+# `TOOL skill` as a clap command, and the check of the commands its page names (src/skill.rs).
+clap = ["dep:clap"]
 
 [dev-dependencies]
 clap = { version = "4.5.37", features = ["derive"] }
