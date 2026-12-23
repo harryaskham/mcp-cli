@@ -30,6 +30,7 @@ mcp-cli = { git = "https://github.com/harryaskham/mcp-cli", package = "mcp-cli-c
   machine-readable shape.
 - `ToolRouter` and typed `Tool` registration backed by `schemars` input schemas.
 - A minimal `McpServer` that speaks MCP over stdio using JSON-RPC framing.
+- `SkillPage`: a `skill` command, so a tool prints its own instructions for agents.
 - Generic tests that prove a CLI command surface and MCP tool surface can share
   the same command contracts without hard-coding any one application.
 
@@ -130,6 +131,40 @@ is rejected, so a nested struct using `$defs` / `$ref` registers normally.
   notice follows the next request rather than arriving while the server waits.
   Tools are cloned out of the catalog before they run, so a handler may update the
   catalog (e.g. enable a plugin) without deadlocking.
+
+## A tool that explains itself (`TOOL skill`)
+
+An agent needs a page of instructions for a tool, and the right page is the one
+for the version that is installed. `mcp_cli::skill` compiles that page into the
+program:
+
+```rust,ignore
+use mcp_cli::skill::{SkillPage, SkillRequest};
+
+pub fn page() -> SkillPage {
+    SkillPage::new("notes", env!("CARGO_PKG_VERSION"), include_str!("skill/SKILL.md"))
+        .with_topic("search", include_str!("skill/search.md"))
+}
+
+#[derive(clap::Subcommand)]
+enum Command {
+    /// Print how to use this tool, for agents.
+    Skill(SkillRequest), // feature `clap`
+}
+
+// The command, and the same page over MCP as `notes_skill`:
+Command::Skill(request) => page().write(std::io::stdout().lock(), &request, cli.json)?,
+router.add_tool(page().tool());
+```
+
+- `notes skill` prints the version, the page and the topics; `notes skill search`
+  one topic; `notes skill --list` the topics. `--json` prints the envelope.
+- `SKILL.md` can be the file a skill folder or a Pi package already has: its YAML
+  front matter isn't printed. Keep it to one page of steps, and give anything
+  longer a topic.
+- With the `clap` feature, `page().unknown_commands(Cli::command())` lists every
+  command or option the page names that the program doesn't have. Assert that it
+  is empty in a test, and the page can't fall behind a rename.
 
 ## Streamable HTTP (feature `http`)
 
